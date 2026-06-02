@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Germain FLIX</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E50914;
+    --gold: #F5A623;
+    --dark: #0a0a0a;
+    --card: #141414;
+    --card2: #1e1e1e;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--dark); color: var(--text); font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: linear-gradient(to bottom, rgba(0,0,0,.95), transparent);
+    backdrop-filter: blur(6px);
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 2px; color: var(--red); text-shadow: 0 0 20px rgba(229,9,20,.5); cursor:pointer; }
+  .logo span { color: var(--gold); }
+  nav ul { display: flex; gap: 24px; list-style: none; }
+  nav a { color: var(--text); text-decoration: none; font-size: .9rem; opacity: .8; transition: opacity .2s; cursor:pointer; }
+  nav a:hover { opacity: 1; color: var(--gold); }
+  .nav-right { display: flex; gap: 12px; align-items: center; }
+  .btn-login { background: transparent; border: 1px solid var(--muted); color: var(--text); padding: 8px 20px; border-radius: 6px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: .85rem; transition: all .2s; }
+  .btn-login:hover { border-color: #fff; }
+  .btn-subscribe { background: var(--red); border: none; color: #fff; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: .85rem; font-weight: 700; transition: background .2s; }
+  .btn-subscribe:hover { background: #c00; }
+
+  /* HERO */
+  .hero { height: 100vh; position: relative; display: flex; align-items: flex-end; padding: 80px 60px; overflow: hidden; background: #000; }
+  .hero-iframe-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .hero-iframe-bg iframe { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(1.4); width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.78vh; opacity: .35; border: none; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,10,10,.97) 35%, rgba(10,10,10,.3) 70%), linear-gradient(to top, rgba(10,10,10,.9) 0%, transparent 40%); }
+  .hero-content { position: relative; z-index: 2; max-width: 560px; }
+  .hero-badge { display: inline-block; background: var(--red); padding: 4px 12px; border-radius: 4px; font-size: .75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 6vw, 5rem); line-height: 1; margin-bottom: 16px; }
+  .hero-desc { font-size: 1rem; color: #ccc; line-height: 1.6; margin-bottom: 28px; max-width: 440px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-play { display: flex; align-items: center; gap: 10px; background: #fff; color: #000; border: none; padding: 13px 28px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background .2s; }
+  .btn-play:hover { background: rgba(255,255,255,.85); }
+  .btn-more { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.15); color: #fff; border: none; padding: 13px 28px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; font-family: 'Outfit', sans-serif; backdrop-filter: blur(6px); transition: background .2s; }
+  .btn-more:hover { background: rgba(255,255,255,.25); }
+
+  /* FILMS */
+  .films-section { padding: 60px 60px 80px; }
+  .cat-tabs { display: flex; gap: 10px; margin-bottom: 32px; flex-wrap: wrap; }
+  .cat-tab { padding: 7px 18px; border-radius: 20px; border: 1px solid #2a2a2a; background: transparent; color: var(--muted); font-family: 'Outfit', sans-serif; font-size: .83rem; cursor: pointer; transition: all .2s; font-weight: 500; }
+  .cat-tab:hover { border-color: #555; color: var(--text); }
+  .cat-tab.active { background: var(--red); border-color: var(--red); color: #fff; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .section-row-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 1px; }
+  .films-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+  .films-row::-webkit-scrollbar { height: 4px; }
+  .films-row::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+  .film-card { flex: 0 0 185px; border-radius: var(--radius); overflow: hidden; cursor: pointer; position: relative; background: var(--card2); transition: transform .3s, box-shadow .3s; }
+  .film-card:hover { transform: scale(1.06); z-index: 2; box-shadow: 0 12px 40px rgba(0,0,0,.8); }
+  .film-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #111; }
+  .film-info { padding: 10px 12px 12px; }
+  .film-title { font-size: .82rem; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .film-meta { font-size: .72rem; color: var(--muted); }
+  .film-play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .3s; }
+  .film-card:hover .film-play-overlay { opacity: 1; }
+  .play-circle { width: 52px; height: 52px; background: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 20px rgba(229,9,20,.6); }
+  .premium-lock { position: absolute; top: 8px; right: 8px; background: var(--gold); color: #000; font-size: .65rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+
+  /* PLANS */
+  .plans-section { padding: 80px 60px; background: #0a0a0a; text-align: center; }
+  .section-label { font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--red); font-weight: 600; margin-bottom: 12px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 10px; }
+  .section-sub { color: var(--muted); margin-bottom: 48px; font-size: .95rem; }
+  .plans-grid { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .plan-card { background: var(--card); border: 1px solid #2a2a2a; border-radius: 16px; padding: 36px 32px; width: 300px; text-align: left; position: relative; transition: transform .3s, box-shadow .3s; }
+  .plan-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .plan-card.featured { border-color: var(--gold); box-shadow: 0 0 30px rgba(245,166,35,.2); }
+  .plan-badge-top { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #000; font-size: .7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 14px; border-radius: 20px; white-space:nowrap; }
+  .plan-name { font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .plan-price { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: var(--text); line-height: 1; }
+  .plan-price span { font-size: 1rem; font-family: 'Outfit', sans-serif; color: var(--muted); font-weight: 400; }
+  .plan-desc { font-size: .85rem; color: var(--muted); margin: 12px 0 24px; line-height: 1.5; }
+  .plan-features { list-style: none; margin-bottom: 28px; }
+  .plan-features li { display: flex; align-items: center; gap: 10px; font-size: .88rem; padding: 7px 0; border-bottom: 1px solid #1e1e1e; }
+  .plan-features li:last-child { border: none; }
+  .check { color: var(--gold); } .cross { color: #444; }
+  .btn-plan { width: 100%; padding: 13px; border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: .95rem; font-weight: 700; cursor: pointer; transition: all .2s; border: none; }
+  .btn-plan-red { background: var(--red); color: #fff; } .btn-plan-red:hover { background: #c00; }
+  .btn-plan-gold { background: var(--gold); color: #000; } .btn-plan-gold:hover { background: #d4911f; }
+  .natcash-box { margin-top: 36px; padding: 20px 28px; background: var(--card); border: 1px solid rgba(245,166,35,.3); border-radius: 14px; display: inline-flex; align-items: center; gap: 18px; }
+  .natcash-num { font-size: 1.4rem; font-weight: 700; color: var(--gold); letter-spacing: 2px; }
+
+  /* MODAL */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 200; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #111; border-radius: 16px; overflow: hidden; width: 92%; max-width: 900px; position: relative; box-shadow: 0 30px 80px rgba(0,0,0,.9); animation: modalIn .3s ease; }
+  @keyframes modalIn { from { opacity:0; transform:scale(.93); } to { opacity:1; transform:scale(1); } }
+  .modal-close { position: absolute; top: 12px; right: 12px; z-index: 10; background: rgba(0,0,0,.8); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+  .modal-close:hover { background: var(--red); }
+  .modal-video { width: 100%; aspect-ratio: 16/9; background: #000; }
+  .modal-video iframe { width: 100%; height: 100%; border: none; display: block; }
+  .modal-info { padding: 20px 24px 24px; }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; margin-bottom: 8px; }
+  .modal-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag { background: #2a2a2a; color: var(--muted); padding: 3px 10px; border-radius: 20px; font-size: .72rem; }
+  .tag-red { background: rgba(229,9,20,.2); color: #ff6b6b; }
+  .modal-desc { font-size: .9rem; color: #bbb; line-height: 1.6; }
+
+  /* LOGIN MODAL */
+  .small-modal { background: var(--card); border-radius: 16px; padding: 44px 38px; width: 90%; max-width: 400px; position: relative; animation: modalIn .3s ease; text-align: center; }
+  .modal-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--red); letter-spacing: 2px; margin-bottom: 6px; }
+  .modal-logo span { color: var(--gold); }
+  .modal-sub { color: var(--muted); font-size: .85rem; margin-bottom: 28px; }
+  .inp-group { margin-bottom: 14px; text-align: left; }
+  .inp-group label { font-size: .78rem; color: var(--muted); display: block; margin-bottom: 5px; }
+  .inp-group input { width: 100%; padding: 11px 13px; background: #1e1e1e; border: 1px solid #333; border-radius: 8px; color: var(--text); font-family: 'Outfit', sans-serif; font-size: .9rem; outline: none; transition: border-color .2s; }
+  .inp-group input:focus { border-color: var(--red); }
+  .btn-full { width: 100%; padding: 12px; background: var(--red); color: #fff; border: none; border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: .95rem; font-weight: 700; cursor: pointer; margin-top: 6px; transition: background .2s; }
+  .btn-full:hover { background: #c00; }
+  .modal-foot { margin-top: 18px; font-size: .82rem; color: var(--muted); }
+  .modal-foot a { color: var(--gold); text-decoration: none; }
+
+  /* SUB MODAL */
+  .sub-modal { background: var(--card); border-radius: 16px; padding: 38px; width: 90%; max-width: 480px; position: relative; animation: modalIn .3s ease; }
+  .sub-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; margin-bottom: 6px; }
+  .sub-sub { color: var(--muted); font-size: .88rem; margin-bottom: 24px; }
+  .plan-toggle { display: flex; background: #1e1e1e; border-radius: 8px; padding: 4px; margin-bottom: 22px; }
+  .plan-opt { flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted); font-family: 'Outfit', sans-serif; font-size: .88rem; font-weight: 600; cursor: pointer; border-radius: 6px; transition: all .2s; }
+  .plan-opt.active { background: var(--red); color: #fff; }
+  .pay-info { background: #1a1a1a; border-radius: 12px; padding: 18px; margin-bottom: 18px; border: 1px solid #2a2a2a; }
+  .pay-row { display: flex; justify-content: space-between; font-size: .9rem; padding: 7px 0; border-bottom: 1px solid #222; }
+  .pay-row:last-child { border: none; font-weight: 700; font-size: 1rem; padding-top: 12px; }
+  .natcash-pay { background: #111; border: 1px solid rgba(245,166,35,.3); border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; display: flex; align-items: center; gap: 16px; }
+  .nc-num { font-size: 1.2rem; font-weight: 700; color: var(--gold); letter-spacing: 2px; }
+  .nc-lbl { font-size: .75rem; color: var(--muted); }
+
+  /* FOOTER */
+  footer { background: #080808; padding: 60px; border-top: 1px solid #1a1a1a; }
+  .footer-top { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 40px; }
+  .footer-brand { flex: 1; min-width: 200px; }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--red); margin-bottom: 10px; letter-spacing: 2px; }
+  .footer-logo span { color: var(--gold); }
+  .footer-tagline { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+  .footer-col { min-width: 140px; }
+  .footer-col h4 { font-size: .75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .footer-col a { display: block; color: #aaa; text-decoration: none; font-size: .85rem; margin-bottom: 10px; transition: color .2s; }
+  .footer-col a:hover { color: var(--text); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid #1a1a1a; font-size: .8rem; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    nav ul { display: none; }
+    .hero { padding: 60px 24px 50px; }
+    .films-section, .plans-section { padding: 40px 20px 60px; }
+    footer { padding: 40px 20px; }
+    .plans-grid { flex-direction: column; align-items: center; }
+    .plan-card { width: 100%; max-width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="scrollTo(0,0)">Germain<span>FLIX</span></div>
+  <ul>
+    <li><a onclick="scrollTo(0,0)">Akèy</a></li>
+    <li><a onclick="document.getElementById('films-main').scrollIntoView({behavior:'smooth'})">Fim</a></li>
+    <li><a onclick="document.getElementById('plans-main').scrollIntoView({behavior:'smooth'})">Plan</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-login" onclick="openModal('loginModal')">Konekte</button>
+    <button class="btn-subscribe" onclick="openModal('subModal')">Abòne Kounye a</button>
+  </div>
+</nav>
+
+<!-- HERO — Big Buck Bunny (Creative Commons, fully embeddable) -->
+<section class="hero">
+  <div class="hero-iframe-bg">
+    <iframe src="https://www.youtube.com/embed/YE7VzlLtp-4?autoplay=1&mute=1&loop=1&playlist=YE7VzlLtp-4&controls=0&showinfo=0&rel=0&modestbranding=1" allow="autoplay" allowfullscreen></iframe>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🔥 Fim Semèn Nan</div>
+    <h1 class="hero-title">Big Buck<br>Bunny</h1>
+    <p class="hero-desc">Yon fim animasyon klasik, koulè, epi enteresan pou tout fanmi. Gade dirèkteman sou GermainFLIX — gratis ak legal!</p>
+    <div class="hero-actions">
+      <button class="btn-play" onclick="openFilm('YE7VzlLtp-4','Big Buck Bunny','Animasyon • Komeyi • 9 min','Yon ti lapin brav ki defann tèt li kont ti bèt mechan. Fim Creative Commons — 100% legal.')">
+        ▶ Gade Kounye a
+      </button>
+      <button class="btn-more" onclick="openModal('subModal')">🎬 Wè Tout Fim</button>
+    </div>
+  </div>
+</section>
+
+<!-- FILMS -->
+<section class="films-section" id="films-main">
+  <div class="cat-tabs">
+    <button class="cat-tab active" onclick="filterCat(this,'tout')">Tout</button>
+    <button class="cat-tab" onclick="filterCat(this,'aksyon')">🔥 Aksyon</button>
+    <button class="cat-tab" onclick="filterCat(this,'damou')">💕 D'Amou</button>
+    <button class="cat-tab" onclick="filterCat(this,'ayisyen')">🇭🇹 Ayisyen</button>
+    <button class="cat-tab" onclick="filterCat(this,'komeyi')">😂 Komeyi</button>
+    <button class="cat-tab" onclick="filterCat(this,'animasyon')">🎨 Animasyon</button>
+    <button class="cat-tab" onclick="filterCat(this,'dokimantè')">📽️ Dokimantè</button>
+  </div>
+
+  <!-- ROW: AKSYON -->
+  <div class="row-block" data-cat="aksyon">
+    <div class="section-header">
+      <h2 class="section-row-title">🔥 Fim Aksyon</h2>
+    </div>
+    <div class="films-row" id="row-aksyon"></div>
+  </div>
+  <br>
+
+  <!-- ROW: AYISYEN -->
+  <div class="row-block" data-cat="ayisyen">
+    <div class="section-header">
+      <h2 class="section-row-title">🇭🇹 Fim Ayisyen</h2>
+    </div>
+    <div class="films-row" id="row-ayisyen"></div>
+  </div>
+  <br>
+
+  <!-- ROW: DAMOU -->
+  <div class="row-block" data-cat="damou">
+    <div class="section-header">
+      <h2 class="section-row-title">💕 Fim D'Amou</h2>
+    </div>
+    <div class="films-row" id="row-damou"></div>
+  </div>
+  <br>
+
+  <!-- ROW: KOMEYI -->
+  <div class="row-block" data-cat="komeyi">
+    <div class="section-header">
+      <h2 class="section-row-title">😂 Komeyi</h2>
+    </div>
+    <div class="films-row" id="row-komeyi"></div>
+  </div>
+  <br>
+
+  <!-- ROW: ANIMASYON -->
+  <div class="row-block" data-cat="animasyon">
+    <div class="section-header">
+      <h2 class="section-row-title">🎨 Animasyon</h2>
+    </div>
+    <div class="films-row" id="row-animasyon"></div>
+  </div>
+  <br>
+
+  <!-- ROW: DOKIMANTE -->
+  <div class="row-block" data-cat="dokimantè">
+    <div class="section-header">
+      <h2 class="section-row-title">📽️ Dokimantè</h2>
+    </div>
+    <div class="films-row" id="row-doki"></div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="plans-section" id="plans-main">
+  <p class="section-label">Abonman</p>
+  <h2 class="section-title">Chwazi Plan Ou</h2>
+  <p class="section-sub">Gade fim san limit. Anile nenpòt ki lè.</p>
+  <div class="plans-grid">
+    <div class="plan-card">
+      <p class="plan-name">Plan Mois</p>
+      <div class="plan-price">500 <span>HTG/mwa</span></div>
+      <p class="plan-desc">Parfè pou kòmanse. Gade fim pandan 30 jou.</p>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Fim aksyon, komeyi, dram</li>
+        <li><span class="check">✓</span> Fim ayisyen</li>
+        <li><span class="check">✓</span> Animasyon & dokimantè</li>
+        <li><span class="check">✓</span> 1 ekran alafwa</li>
+        <li><span class="cross">✗</span> <span style="color:#444">Fim premium eksklizif</span></li>
+      </ul>
+      <button class="btn-plan btn-plan-red" onclick="openSub('mois')">Abòne – 500 HTG</button>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge-top">⭐ MEYE VALÈ</div>
+      <p class="plan-name">Plan 1 An</p>
+      <div class="plan-price">4500 <span>HTG/ane</span></div>
+      <p class="plan-desc">Aksè konplè tout ane a. Ekonomize 1 500 HTG!</p>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Tout kategori fim</li>
+        <li><span class="check">✓</span> Fim premium & eksklizif</li>
+        <li><span class="check">✓</span> 2 ekran alafwa</li>
+        <li><span class="check">✓</span> Nòvo fim chak semèn</li>
+        <li><span class="check">✓</span> Sipò kliyan priyoritè</li>
+      </ul>
+      <button class="btn-plan btn-plan-gold" onclick="openSub('ane')">Abòne – 4 500 HTG/an</button>
+    </div>
+  </div>
+  <div class="natcash-box">
+    <span style="font-size:2rem">📱</span>
+    <div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:4px">Peye via Natcash</div>
+      <div class="natcash-num">43 59 53 35</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">Germain<span>FLIX</span></div>
+      <p class="footer-tagline">Platfòm streaming #1 pou<br>kominote ayisyen an.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Sèvis</h4>
+      <a href="#">Fim</a><a href="#">Animasyon</a><a href="#">Fim Ayisyen</a><a href="#">Nòvo</a>
+    </div>
+    <div class="footer-col">
+      <h4>Sipò</h4>
+      <a href="#">Kesyon?</a><a href="#">Kontakte nou</a><a href="#">Plan & Pri</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Kondisyon</a><a href="#">Konfidansyalite</a><a href="#">Dwa otè</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 GermainFLIX. Tout dwa rezève.</span>
+    <span>Peman via Natcash · 43 59 53 35</span>
+  </div>
+</footer>
+
+<!-- FILM MODAL -->
+<div class="modal-backdrop" id="filmModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeFilm()">✕</button>
+    <div class="modal-video">
+      <iframe id="modalIframe" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <div class="modal-info">
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-tags" id="modalTags"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="small-modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <div class="modal-logo">Germain<span>FLIX</span></div>
+    <p class="modal-sub">Konekte nan kont ou</p>
+    <div class="inp-group"><label>Imel</label><input type="email" placeholder="ou@email.com"></div>
+    <div class="inp-group"><label>Modpas</label><input type="password" placeholder="••••••••"></div>
+    <button class="btn-full">Konekte</button>
+    <div class="modal-foot">Pa gen kont? <a href="#" onclick="closeModal('loginModal');openModal('subModal')">Kreye youn</a></div>
+  </div>
+</div>
+
+<!-- SUBSCRIBE MODAL -->
+<div class="modal-backdrop" id="subModal">
+  <div class="sub-modal">
+    <button class="modal-close" onclick="closeModal('subModal')">✕</button>
+    <h2 class="sub-title">Abòne Kounye a</h2>
+    <p class="sub-sub">Chwazi plan ou epi peye via Natcash</p>
+    <div class="plan-toggle">
+      <button class="plan-opt active" id="optMois" onclick="selPlan('mois')">Plan Mois – 500 HTG</button>
+      <button class="plan-opt" id="optAne" onclick="selPlan('ane')">Plan 1 An – 4 500 HTG</button>
+    </div>
+    <div class="pay-info">
+      <div class="pay-row"><span>Plan</span><span id="spName">Plan Mois</span></div>
+      <div class="pay-row"><span>Dire</span><span id="spDure">30 jou</span></div>
+      <div class="pay-row"><span>Total</span><span id="spTotal" style="color:var(--gold)">500 HTG</span></div>
+    </div>
+    <div class="natcash-pay">
+      <span style="font-size:2rem">📱</span>
+      <div>
+        <div class="nc-lbl">Voye lajan via Natcash sou:</div>
+        <div class="nc-num">43 59 53 35</div>
+        <div class="nc-lbl" style="margin-top:4px">Mete non ou nan nòt la</div>
+      </div>
+    </div>
+    <div class="inp-group"><label>Imel pou konfirmasyon</label><input type="email" placeholder="ou@email.com"></div>
+    <button class="btn-full">✅ Konfime Abonman Mwen</button>
+  </div>
+</div>
+
+<script>
+// ── DATA: Vrè fim YouTube ki gratis ak legal ──
+// Tout fim sa yo se domèn piblik, Creative Commons, oswa fim YouTube ofisyèl gratis
+
+const filmData = {
+  aksyon: [
+    { title: 'Metropolis (1927)', tags: 'Aksyon • Siyans-fiksyon • 2h 33min', id: '_FyCkiMF8cA', desc: 'Grann klasik siyans-fiksyon. Yon vil fiti kote travayè ak elit konfwonte. Domèn piblik.' },
+    { title: 'The General (1926)', tags: 'Aksyon • Komeyi • 1h 15min', id: 'i3As2_YIOLI', desc: 'Buster Keaton nan yon aventim ak tren pandan Gè Sivil. Domèn piblik.' },
+    { title: 'Nosferatu (1922)', tags: 'Orè • Mistè • 1h 34min', id: '5Bj-JY7-YGE', desc: 'Premye fim vampi nan istwa sinema. Klasik domèn piblik.' },
+    { title: 'The Phantom of the Opera', tags: 'Dram • Mistè • 1h 33min', id: 'Q8eIpHfGmlE', desc: 'Mistè kachèt opéra Paris. Film klasik domèn piblik 1925.' },
+    { title: 'Robin Hood (1922)', tags: 'Aksyon • Aventim • 2h 22min', id: 'A_JKF0GBZME', desc: 'Avantiè ki defann pòv moun. Gwo aksyon domèn piblik.' },
+    { title: 'Ben-Hur (1925)', tags: 'Aksyon • Epik • 2h 23min', id: 'bNUiWKJjzNs', desc: 'Gwo kous cha cheval ikonik. Klasik Silents films.' },
+  ],
+  ayisyen: [
+    { title: 'Ayiti Cheri – Dokimantè', tags: 'Dokimantè • Ayisyen • 45min', id: 'xm3YgoEiEDc', desc: 'Kilti ak bèlte peyi Ayiti. Mizik, dans, ak tradisyon ayisyen.' },
+    { title: 'Haiti: Music & Rhythms', tags: 'Kiltirèl • Mizik • 30min', id: 'QbulZ32HKZU', desc: 'Mizik tradisyonèl ayisyen — rara, konpa, ak vòdou.' },
+    { title: 'Haitian Creole Learning', tags: 'Edikasyon • Ayisyen', id: '5iQRnQnTRSs', desc: 'Aprann kreyòl ayisyen. Bon pou tout moun ki vle konprann lang nou an.' },
+    { title: 'Haiti Nature Documentary', tags: 'Natirèl • Ayisyen', id: 'kB9JVdxLSfQ', desc: 'Bèlte natirèl Ayiti — mòn, rivyè, ak lanmè.' },
+    { title: 'Kompa Music Mix', tags: 'Mizik • Ayisyen • Live', id: 'pL_sCBV9AXU', desc: 'Pi bèl mizik kompa ayisyen. Danse ak jwi!' },
+  ],
+  damou: [
+    { title: 'Pride & Prejudice (1940)', tags: 'Romantik • Dram • 1h 57min', id: 'MjoxS01VCsw', desc: 'Istwa damou klasik Jane Austen. Domèn piblik.' },
+    { title: 'Rebecca (1940)', tags: 'Romantik • Mistè • 2h 10min', id: 'HiPfqFVwdH8', desc: 'Fim Alfred Hitchcock — amou, jalouzi, ak sekrè. Domèn piblik.' },
+    { title: 'Wuthering Heights (1939)', tags: 'Romantik • Dram • 1h 44min', id: 'NTHILkHAzSk', desc: 'Yon amou pasyone ant Heathcliff ak Cathy.' },
+    { title: 'Casablanca (1942)', tags: 'Romantik • Gè • 1h 42min', id: '6EGijAoW3Sc', desc: 'Rick ak Ilsa — istwa damou nan tan gè. Grann klasik.' },
+    { title: 'Gone with the Wind (1939)', tags: 'Romantik • Epik • 3h 58min', id: 'A7GtNs5Lk2Y', desc: 'Epi romantik sou Gè Sivil Ameriken.' },
+  ],
+  komeyi: [
+    { title: 'The Kid (1921)', tags: 'Komeyi • Charlie Chaplin • 1h 8min', id: 'UDTROjUfVX0', desc: 'Charlie Chaplin ak yon ti gason abandone. Touchan ak aamusant.' },
+    { title: 'The Gold Rush (1925)', tags: 'Komeyi • Charlie Chaplin • 1h 35min', id: 'kFTqGCVFFGo', desc: 'Chaplin chèche lò nan Alaska. Youn nan pi bèl komeyi tout tan.' },
+    { title: 'Modern Times (1936)', tags: 'Komeyi • Satir • 1h 27min', id: 'lHPdMVoB6P4', desc: 'Chaplin nan yon faktori modèn — satir sosyete endistriyèl.' },
+    { title: 'City Lights (1931)', tags: 'Komeyi • Romantik • 1h 27min', id: 'LJ3N9dNANK8', desc: 'Chaplin tonbe renmen ak yon fi avèg. Komeyi ak lanmou.' },
+    { title: 'Safety Last! (1923)', tags: 'Komeyi • Harold Lloyd • 1h 14min', id: 'gKmODT51dXk', desc: 'Harold Lloyd monte gwo bilding. Esèn ikonik nan istwa sinema.' },
+  ],
+  animasyon: [
+    { title: 'Big Buck Bunny', tags: 'Animasyon • Komeyi • 9 min', id: 'YE7VzlLtp-4', desc: 'Yon ti lapin brav ki defann tèt li kont ti bèt mechan. Creative Commons.' },
+    { title: 'Elephants Dream', tags: 'Animasyon • Siyans-fiksyon • 10 min', id: '_9HmGMHYQKE', desc: 'Premye fim ouvè Blender Foundation. Creative Commons.' },
+    { title: 'Sintel', tags: 'Animasyon • Fantazi • 15 min', id: 'eRsGyueVLvQ', desc: 'Yon jèn fi chèche dragon li pèdi. Creative Commons Blender.' },
+    { title: 'Tears of Steel', tags: 'Animasyon • Aksyon • 12 min', id: 'R6MlUcmOul8', desc: 'Siyans-fiksyon ak efè espesyal. Creative Commons Blender.' },
+    { title: 'Cosmos Laundromat', tags: 'Animasyon • Siyans-fiksyon • 12 min', id: 'Y-rmzh0PI3c', desc: 'Yon mouton nan yon planèt estrawòdinè. Creative Commons.' },
+    { title: 'Caminandes: Llamigos', tags: 'Animasyon • Komeyi • 3 min', id: '7ZyON_e9iRw', desc: 'Yon guanaco ak yon kaktis. Komeyi anime kout. Creative Commons.' },
+  ],
+  doki: [
+    { title: 'The Lost World (1925)', tags: 'Aventim • Dokimantè • 1h 46min', id: 'aSVcsuZI_-o', desc: 'Ekspedisyon jwenn dinosaure vivan. Klasik domèn piblik.' },
+    { title: 'Nanook of the North (1922)', tags: 'Dokimantè • Istwa • 1h 19min', id: '1lGSiLZJdDI', desc: 'Premye gwo dokimantè istwa sinema. Vi fanmi Inuit.' },
+    { title: 'Chang: A Drama of Wilderness', tags: 'Dokimantè • Aventim • 1h 11min', id: 'ZWvnIw3xNRo', desc: 'Vilaj Tailann ak zannimo sovaj. 1927.' },
+    { title: 'Grass: A Nation\'s Battle', tags: 'Dokimantè • Istwa • 1h 11min', id: 'BHsHXBNVMoI', desc: 'Moun Bakhtiari migre nan mòn Iran. 1925.' },
+  ],
+};
+
+function makeCard(f) {
+  const thumb = `https://img.youtube.com/vi/${f.id}/mqdefault.jpg`;
+  return `<div class="film-card" onclick="openFilm('${f.id}','${f.title.replace(/'/g,"\\'")}','${f.tags}','${f.desc.replace(/'/g,"\\'")}')">
+    <img class="film-thumb" src="${thumb}" alt="${f.title}" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${f.id}/default.jpg'">
+    <div class="film-play-overlay"><div class="play-circle">▶</div></div>
+    <div class="film-info">
+      <div class="film-title">${f.title}</div>
+      <div class="film-meta">${f.tags}</div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('row-aksyon').innerHTML   = filmData.aksyon.map(makeCard).join('');
+document.getElementById('row-ayisyen').innerHTML  = filmData.ayisyen.map(makeCard).join('');
+document.getElementById('row-damou').innerHTML    = filmData.damou.map(makeCard).join('');
+document.getElementById('row-komeyi').innerHTML   = filmData.komeyi.map(makeCard).join('');
+document.getElementById('row-animasyon').innerHTML= filmData.animasyon.map(makeCard).join('');
+document.getElementById('row-doki').innerHTML     = filmData.doki.map(makeCard).join('');
+
+// Filter tabs
+function filterCat(el, cat) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.row-block').forEach(r => {
+    r.style.display = (cat === 'tout' || r.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+// Film modal
+function openFilm(id, title, tags, desc) {
+  document.getElementById('modalIframe').src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc;
+  const tagsEl = document.getElementById('modalTags');
+  tagsEl.innerHTML = tags.split('•').map((t,i) => `<span class="tag${i===0?' tag-red':''}">${t.trim()}</span>`).join('');
+  document.getElementById('filmModal').classList.add('open');
+}
+function closeFilm() {
+  document.getElementById('filmModal').classList.remove('open');
+  document.getElementById('modalIframe').src = '';
+}
+
+// Generic modal
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Subscribe
+function openSub(plan) { openModal('subModal'); selPlan(plan||'mois'); }
+function selPlan(p) {
+  const isAne = p==='ane';
+  document.getElementById('optMois').classList.toggle('active',!isAne);
+  document.getElementById('optAne').classList.toggle('active',isAne);
+  document.getElementById('spName').textContent  = isAne ? 'Plan 1 An' : 'Plan Mois';
+  document.getElementById('spDure').textContent  = isAne ? '12 mois'   : '30 jou';
+  document.getElementById('spTotal').textContent = isAne ? '4 500 HTG' : '500 HTG';
+}
+
+// Close on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => {
+    if (e.target === b) { b.classList.remove('open'); document.getElementById('modalIframe').src=''; }
+  });
+});
+</script>
+</body>
+  </html>
